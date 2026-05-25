@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UOS BIZ GPT — 서울시립대 경영학부 강의 도우미</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d4a;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-muted: #94a3b8;
+    --user-bubble: #1e3a5f;
+    --bot-bubble: #1a2236;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 배경 효과 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(6,182,212,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 헤더 */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(10,14,26,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-main {
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* 메인 레이아웃 */
+  .main-wrapper {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* 사이드바 */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: rgba(17,24,39,0.8);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-title {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    padding: 0 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: 'Noto Sans KR', sans-serif;
+    line-height: 1.4;
+  }
+
+  .quick-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .quick-btn .icon {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .subject-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 500;
+    margin: 2px 4px 2px 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+
+  .tag-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
+  .tag-purple { background: rgba(139,92,246,0.15); color: #a78bfa; border-color: rgba(139,92,246,0.3); }
+  .tag-cyan { background: rgba(6,182,212,0.15); color: #22d3ee; border-color: rgba(6,182,212,0.3); }
+  .tag-green { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.3); }
+  .tag-yellow { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+  .tag-red { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+
+  .subject-tag:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .tags-wrap {
+    padding: 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* 채팅 영역 */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 0;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .message-wrap {
+    padding: 4px 28px;
+    display: flex;
+    flex-direction: column;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message-wrap.user {
+    align-items: flex-end;
+  }
+
+  .message-wrap.bot {
+    align-items: flex-start;
+  }
+
+  .msg-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .avatar.bot-av {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+  }
+
+  .avatar.user-av {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .sender-name {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .bubble {
+    max-width: 680px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    position: relative;
+  }
+
+  .bubble.user-bubble {
+    background: var(--user-bubble);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-top-right-radius: 4px;
+    color: var(--text);
+  }
+
+  .bubble.bot-bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  /* 웰컴 카드 */
+  .welcome-card {
+    margin: 20px 28px 10px;
+    padding: 28px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 100%);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 20px;
+    text-align: center;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .welcome-emoji { font-size: 36px; margin-bottom: 12px; }
+
+  .welcome-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .welcome-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .quick-questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .qq-btn {
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .qq-btn:hover {
+    background: rgba(59,130,246,0.1);
+    border-color: rgba(59,130,246,0.3);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  /* 입력창 */
+  .input-area {
+    padding: 16px 28px 20px;
+    border-top: 1px solid var(--border);
+    background: rgba(10,14,26,0.9);
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: rgba(59,130,246,0.5);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
+  }
+
+  #user-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    resize: none;
+    min-height: 22px;
+    max-height: 120px;
+    line-height: 1.5;
+  }
+
+  #user-input::placeholder { color: var(--text-dim); }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(59,130,246,0.3);
+  }
+
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 14px rgba(59,130,246,0.4); }
+  .send-btn:active { transform: scale(0.97); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .send-btn svg { fill: white; width: 16px; height: 16px; }
+
+  .input-hint {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* 타이핑 표시기 */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 14px;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    animation: bounce 1.4s infinite ease-in-out;
+  }
+
+  .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+  .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* 응답 포맷팅 */
+  .bubble h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #60a5fa;
+    margin: 12px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bubble h3:first-child { margin-top: 0; }
+
+  .bubble .star-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bubble .score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .star-bar {
+    display: flex;
+    gap: 2px;
+  }
+
+  .star { color: #fbbf24; font-size: 14px; }
+  .star.empty { color: var(--border); }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .info-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+
+  .info-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .info-value {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .review-item {
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    margin: 6px 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .review-item.green { border-left-color: var(--green); }
+  .review-item.yellow { border-left-color: var(--yellow); }
+  .review-item.red { border-left-color: var(--red); }
+
+  .prof-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 8px 0;
+    transition: border-color 0.2s;
+  }
+
+  .prof-card:hover { border-color: rgba(59,130,246,0.3); }
+
+  .prof-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .prof-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .badge-good { background: rgba(16,185,129,0.15); color: #34d399; }
+  .badge-warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .badge-bad { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge-neutral { background: rgba(148,163,184,0.1); color: var(--text-muted); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+  }
+
+  .tip-box {
+    background: rgba(6,182,212,0.08);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #67e8f9;
+    line-height: 1.6;
+  }
+
+  .tip-box::before { content: '💡 '; }
+
+  /* 스크롤 버튼 */
+  .scroll-bottom-btn {
+    position: absolute;
+    bottom: 90px;
+    right: 24px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 5;
+    transition: all 0.2s;
+  }
+
+  .scroll-bottom-btn:hover { background: var(--surface); color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text">
+      <div class="logo-main">UOS BIZ GPT</div>
+      <div class="logo-sub">서울시립대 경영학부 강의 도우미</div>
+    </div>
+  </div>
+  <div class="header-badge">
+    <div class="dot"></div>
+    에브리타임 강의평 기반
+  </div>
+</header>
+
+<div class="main-wrapper">
+
+  <!-- 사이드바 -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">전공필수 과목</div>
+      <div class="tags-wrap">
+        <span class="subject-tag tag-blue" onclick="askSubject('회계원리')">회계원리</span>
+        <span class="subject-tag tag-purple" onclick="askSubject('경영통계학')">경영통계학</span>
+        <span class="subject-tag tag-cyan" onclick="askSubject('경영학원론')">경영학원론</span>
+        <span class="subject-tag tag-green" onclick="askSubject('마케팅관리')">마케팅관리</span>
+        <span class="subject-tag tag-yellow" onclick="askSubject('중급회계')">중급회계</span>
+        <span class="subject-tag tag-red" onclick="askSubject('경영정보시스템')">경영정보시스템</span>
+        <span class="subject-tag tag-blue" onclick="askSubject('글로벌경영')">글로벌경영</span>
+        <span class="subject-tag tag-purple" onclick="askSubject('생산관리')">생산관리</span>
+        <span class="subject-tag tag-cyan" onclick="askSubject('재무관리')">재무관리</span>
+        <span class="subject-tag tag-green" onclick="askSubject('인적자원관리론')">인적자원관리론</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">빠른 질문</div>
+      <button class="quick-btn" onclick="sendQuick('과제 적고 성적 잘 주는 교수님 추천해줘')">
+        <span class="icon">✨</span> 과제 적고 성적 너그러운 교수님
+      </button>
+      <button class="quick-btn" onclick="sendQuick('팀플 없는 과목이나 교수님 알려줘')">
+        <span class="icon">🙅</span> 팀플 없는 수업
+      </button>
+      <button class="quick-btn" onclick="sendQuick('강의력 좋은 교수님 추천해줘')">
+        <span class="icon">⭐</span> 강의력 좋은 교수님
+      </button>
+      <button class="quick-btn" onclick="sendQuick('시험 어렵지 않은 교수님 알려줘')">
+        <span class="icon">📝</span> 시험 쉬운 편인 수업
+      </button>
+      <button class="quick-btn" onclick="sendQuick('전체 과목 중 가장 높은 평점 교수님은 누구야?')">
+        <span class="icon">🏆</span> 전체 최고 평점 교수님
+      </button>
+      <button class="quick-btn" onclick="sendQuick('회계원리 교수님들 비교해줘')">
+        <span class="icon">⚖️</span> 교수님 비교 분석
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">데이터 정보</div>
+      <div style="padding: 0 8px; font-size: 11px; color: var(--text-dim); line-height: 1.7;">
+        📊 에브리타임 강의평 기반<br>
+        📅 2024~2026년 1학기 수집<br>
+        🏫 서울시립대 경영학부<br>
+        👥 1·2학년 전공필수 과목
+      </div>
+    </div>
+  </aside>
+
+  <!-- 채팅 영역 -->
+  <div class="chat-area" style="position:relative;">
+    <div class="messages" id="messages">
+      
+      <div class="welcome-card">
+        <div class="welcome-emoji">🎓</div>
+        <div class="welcome-title">안녕하세요! UOS BIZ GPT입니다</div>
+        <div class="welcome-desc">
+          서울시립대학교 경영학부 1·2학년 전공필수 과목의<br>
+          에브리타임 강의평을 분석하여 답변해드립니다.<br>
+          궁금한 과목이나 교수님에 대해 무엇이든 물어보세요!
+        </div>
+        <div class="quick-questions">
+          <button class="qq-btn" onclick="sendQuick('회계원리 교수님들 비교해줘')">📊 회계원리 교수님 비교</button>
+          <button class="qq-btn" onclick="sendQuick('경영통계학에서 제일 좋은 교수님은?')">📈 경영통계학 추천 교수님</button>
+          <button class="qq-btn" onclick="sendQuick('재무관리 시험 스타일 알려줘')">💰 재무관리 시험 스타일</button>
+          <button class="qq-btn" onclick="sendQuick('전체 과목 중 가장 높은 평점 교수님은 누구야?')">🏆 전체 최고 평점</button>
+          <button class="qq-btn" onclick="sendQuick('마케팅관리 이성원 교수님 어때?')">🎯 이성원 교수님 평가</button>
+          <button class="qq-btn" onclick="sendQuick('팀플 부담 없는 과목 추천해줘')">😌 부담 없는 과목 추천</button>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="scroll-bottom-btn" id="scrollBtn" onclick="scrollToBottom()">↓</button>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea 
+          id="user-input" 
+          placeholder="과목명, 교수님, 궁금한 점을 입력하세요... (예: 생산관리 김보람 교수님 어때요?)"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter로 전송 · Shift+Enter로 줄바꿈 · 에브리타임 강의평 기반 AI 답변</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== 강의평 데이터베이스 =====
+const DATA = {
+  회계원리: {
+    professors: [
+      {
+        name: "김종겸",
+        score: 4.01,
+        reviews: 173,
+        hw: "보통(64%)",
+        teamwork: "없음(97%)",
+        grade: "보통(62%)",
+        exams: 2,
+        pros: ["타 과 학생도 이해하기 쉽게 설명", "열정적이고 친절", "과제가 시험 대비에 도움", "유쾌한 성격"],
+        cons: ["과제 양 많음(필수)", "복습이 필수", "중간은 쉽지만 기말 난이도 있음", "퀴즈 2번 포함(출석 직접호명)"],
+        tip: "과제를 성실히 수행하면 성적 보장. 복습이 핵심!",
+        examStyle: "시험 2번 + 퀴즈 2번. 중간은 쉬운 편, 기말 난이도 있음",
+        recentReview: "타과 학생도 이해하기 쉬울 정도로 설명 잘해주심. 과제가 시험에 도움 많이 됨"
+      },
+      {
+        name: "김유라",
+        score: 4.41,
+        reviews: 181,
+        hw: "보통(90%)",
+        teamwork: "없음(91%)",
+        grade: "너그러움(34%)/보통(62%)",
+        exams: 2,
+        pros: ["강의력 매우 좋음", "친절한 교수님", "과제·팀플 없음(2026 기준)", "질문 잘 받아줌"],
+        cons: ["영어 강의(영강)", "수업 진도 빠른 편", "노베이스라면 영강이 힘들 수 있음", "기말 어려운 편"],
+        tip: "영어강의지만 강의력은 최상. 교재와 비슷한 유형으로 시험 출제되니 교재 학습 필수!",
+        examStyle: "기말 어려운 편. 교재 유형과 비슷하게 출제",
+        recentReview: "강의력 너무 좋으심. 노베이스에게는 영강이라 쉽지 않을 수 있음"
+      }
+    ]
+  },
+  경영통계학: {
+    professors: [
+      {
+        name: "임희종",
+        score: 4.16,
+        reviews: 136,
+        hw: "없음(60%)",
+        teamwork: "없음(93%)",
+        grade: "너그러움(36%)/보통(58%)",
+        exams: 2,
+        pros: ["강의력 좋음", "열정 있고 친절", "과제 없음", "치팅시트 허용(기말)"],
+        cons: ["발표·참여 점수 비중 매우 큼", "참여를 안하면 A+ 어려움", "발표 기회가 불균등하다는 의견"],
+        tip: "출석과 발표 참여가 핵심! 발표를 많이 할수록 유리함",
+        examStyle: "시험 자체는 어렵지 않음. 치팅시트 허용",
+        recentReview: "강의력 좋고 열정 있으심. 참여도가 성적을 좌우함"
+      },
+      {
+        name: "이지은",
+        score: 4.80,
+        reviews: 261,
+        hw: "없음(48%)/보통(52%)",
+        teamwork: "없음(88%)",
+        grade: "너그러움(65%)",
+        exams: 2,
+        pros: ["성적 매우 너그러움(65%)", "예를 많이 들어 이해 쉬움", "학생 입장 잘 이해", "팀플·특별과제 없음", "지각 확인 안 함"],
+        cons: ["심화 내용을 깊게 다루지 않음"],
+        tip: "수업만 잘 들으면 좋은 성적 받을 수 있는 과목. 부담 가장 적음!",
+        examStyle: "예제와 강조 부분에서 출제. 시험 일주일 준비로 충분",
+        recentReview: "교수님 너무 좋으시고 팀플·과제 없어 부담 적음. 친절하심"
+      },
+      {
+        name: "김보람",
+        score: 4.97,
+        reviews: 30,
+        hw: "보통(87%)",
+        teamwork: "없음(100%)",
+        grade: "보통(63%)",
+        exams: 2,
+        pros: ["수업 일찍 끝내줌", "강의력 최상", "핵심만 설명", "풍부한 연습문제 풀이", "고등학교 수준에서 크게 벗어나지 않음"],
+        cons: ["간단한 과제 있음", "성적 받기가 어려울 수도 있다는 의견"],
+        tip: "연습문제를 풍부하게 풀어줘 이론의 실제 적용 이해가 쉬움. 전자출결",
+        examStyle: "고등학교 수학 범위 내. 예제 반복 풀이가 핵심",
+        recentReview: "수업 일찍 끝내주시고 핵심만 설명. 연습문제 풀이가 시험 대비에 큰 도움"
+      }
+    ]
+  },
+  경영학원론: {
+    professors: [
+      {
+        name: "김은수",
+        score: 4.52,
+        reviews: 29,
+        hw: "많음(83%)",
+        teamwork: "많음(93%)",
+        grade: "보통(69%)",
+        exams: 0,
+        pros: ["교수님 매우 좋으심", "학생 편의 배려", "너그럽고 친절", "시험 없음"],
+        cons: ["팀플 100% 비중", "동료 평가 제도", "과제 매우 많음", "좋은 팀원 만나는 것이 중요"],
+        tip: "시험이 없고 팀플이 성적의 전부. 좋은 팀원을 만나는 것이 핵심!",
+        examStyle: "시험 없음. 팀플 100% 평가",
+        recentReview: "교수님 너무 좋으시나 팀플과 과제가 많음. 좋은 팀원이 중요"
+      },
+      {
+        name: "김용",
+        score: 2.62,
+        reviews: 89,
+        hw: "많음(83%)",
+        teamwork: "많음(93%)",
+        grade: "보통(69%)",
+        exams: 0,
+        pros: ["교수님 자체는 나쁘지 않다는 의견", "성적 잘 주신다는 의견(일부)", "피드백 해주심"],
+        cons: ["사오정 제도로 인한 높은 스트레스", "시간 매우 많이 소요", "글 퀄리티보다 사오정 기준에 맞춰야 함", "과목 특성상 부담 큼", "에세이 비중 큼"],
+        tip: "전공필수라 피할 수 없음. 사오정에 걸리지 않는 것이 핵심 전략!",
+        examStyle: "시험 없음. 에세이·사오정 제도 중심",
+        recentReview: "사오정 제도 때문에 힘들다는 평가 다수. 시간이 너무 많이 소요됨"
+      }
+    ]
+  },
+  마케팅관리: {
+    professors: [
+      {
+        name: "황인석",
+        score: 4.15,
+        reviews: 288,
+        hw: "보통(85%)",
+        teamwork: "보통(85%)",
+        grade: "보통(71%)",
+        exams: 2,
+        pros: ["강의력 좋음", "많은 사례로 이해 쉬움", "얻어가는 것 많음", "쉬는시간 칼같이 줌"],
+        cons: ["항상 풀강", "시험 난해하고 의도 파악 어려움", "출제 방식에 익숙해져야 함"],
+        tip: "풀강이지만 강의 내용이 알참. 시험 출제 방식에 익숙해지는 것이 중요",
+        examStyle: "시험 까다로운 편. 의도 파악이 어려운 문제 스타일",
+        recentReview: "강의 알차고 사례 많아 이해 쉬움. 시험이 난해한 것이 단점"
+      },
+      {
+        name: "허다경",
+        score: 3.82,
+        reviews: 89,
+        hw: "없음(36%)/보통(52%)",
+        teamwork: "많음(69%)",
+        grade: "보통(69%)",
+        exams: 2,
+        pros: ["열정적인 교수님", "참여형 수업", "마케팅 전반 학습 가능"],
+        cons: ["팀플 비중 큼", "참여 싫으면 비추", "강의력 아쉽다는 의견", "PPT 내용 연결성 부족"],
+        tip: "참여형 수업을 즐기는 학생에게 추천. 팀플과 시험 모두 잘해야 성적 우수",
+        examStyle: "팀플 + 시험 모두 중요",
+        recentReview: "교수님 열정적이고 좋으심. 참여 싫은 분께는 비추"
+      },
+      {
+        name: "이성원",
+        score: 4.92,
+        reviews: 37,
+        hw: "없음(38%)/보통(59%)",
+        teamwork: "적음(89%)",
+        grade: "너그러움(51%)",
+        exams: 2,
+        pros: ["매우 친절하고 귀여운 교수님", "핵심만 설명", "수업 내용 간단", "일찍 끝내줌", "성적 너그러움(51%)"],
+        cons: ["가끔 엥스러운 내용 포함", "고등학교에서 배운 개념 적어 성적 따기 쉽지 않다는 의견"],
+        tip: "PPT에서 거의 시험 출제. 열심히 공부하면 성적 보장!",
+        examStyle: "PPT에서 거의 출제. 수업 내용 간단한 편",
+        recentReview: "친절하시고 강추! 핵심만 설명하시고 수업 일찍 끝내주심"
+      }
+    ]
+  },
+  중급회계: {
+    professors: [
+      {
+        name: "김경태",
+        score: 4.31,
+        reviews: 159,
+        hw: "없음(87%)",
+        teamwork: "없음(92%)",
+        grade: "보통(69%)",
+        exams: 2,
+        pros: ["노베이스 기준 설명", "친절함", "교재 중심 수업", "모든 내용 예시로 설명"],
+        cons: ["타임어택 심함", "풀강 많음", "강의자료 미제공(책 필수 구매)", "출석 오전 호명"],
+        tip: "교재가 핵심! 책 예제와 연습문제 위주로 공부. 타임어택 대비해 빠르게 풀기 연습 필수",
+        examStyle: "책 예제·연습문제 위주. 타임어택 심함. 빨리 푸는 것이 관건",
+        recentReview: "책과 온라인 강의실 영상만으로 커버 가능. 타임어택 심하니 반복 풀이 필수"
+      },
+      {
+        name: "장금주",
+        score: 3.51,
+        reviews: 81,
+        hw: "보통(81%)",
+        teamwork: "없음(89%)",
+        grade: "보통(59%)/깐깐함(14%)",
+        exams: 2,
+        pros: ["쉽게 설명하려는 노력", "중간에 회계사 특강 있음", "중간 못봐도 기말로 만회 가능"],
+        cons: ["설명 이해 어렵다는 의견", "강의 흐름이 체계적이지 않음", "50분 초과 수업 잦음", "독학 필요", "기말 주관식 사전 공지 없음"],
+        tip: "교재 기반으로 공부하고, 독학 병행 추천. 열심히 한 만큼 알아준다는 평",
+        examStyle: "교재 기반. 기말은 모두 주관식(사전 공지 없었음). 매주 퀴즈/과제",
+        recentReview: "쉽게 설명하려 노력하시나 독학이 필요한 편"
+      },
+      {
+        name: "김선엽",
+        score: 4.48,
+        reviews: 89,
+        hw: "보통(71%)",
+        teamwork: "없음(92%)",
+        grade: "보통(73%)",
+        exams: 2,
+        pros: ["강의력 정말 좋음", "끝까지 이해시켜주려는 노력", "질문 자주 받아줌", "족보가 매우 중요하고 효과적", "강조 부분 시험 출제"],
+        cons: ["내용 어려움", "쉬는시간 불규칙", "풀강(거의)", "PPT 오타 있음"],
+        tip: "족보가 핵심! 족보 덕에 공부량 대폭 절감. 강조 부분 꼭 체크. 전자출결",
+        examStyle: "족보와 비슷하게 출제. 타임어택 아님, 이해도 확인형. 강조 부분 시험 출제",
+        recentReview: "강의력 정말 좋으심. 족보가 중요하고 친절하게 설명해주심"
+      }
+    ]
+  },
+  경영정보시스템: {
+    professors: [
+      {
+        name: "장남식",
+        score: 4.49,
+        reviews: 162,
+        hw: "보통(74%)",
+        teamwork: "보통(72%)",
+        grade: "너그러움(34%)/보통(61%)",
+        exams: 2,
+        pros: ["얻어가는 것 매우 많음", "트렌디한 교수님(MZ 스타일)", "열정 넘침", "실무 실습 많음", "따뜻하고 학생 배려"],
+        cons: ["직접 호명 출결", "강의 자료에 없는 내용 시험에 출제", "필기 꼼꼼히 해야 함", "팀플 있음"],
+        tip: "교수님 말씀 모두가 시험 범위! 녹음 또는 꼼꼼한 필기 필수. 실무에 도움되는 수업",
+        examStyle: "수업 중 말씀하신 모든 내용이 시험 범위. 강의자료 외 필기 중요",
+        recentReview: "세상 흐름을 읽는데 매우 도움이 된 강의. 교수님 열정 넘치심"
+      },
+      {
+        name: "정재훈",
+        score: 4.69,
+        reviews: 49,
+        hw: "많음(35%)",
+        teamwork: "보통(41%)",
+        grade: "보통(69%)",
+        exams: 2,
+        pros: ["영강이지만 알아듣기 쉬움", "친절하고 다정", "엑셀 실습(실생활 도움)", "수업 일찍 끝냄", "절대평가"],
+        cons: ["영어 강의", "과제 많음(엑셀 과제 포함)", "직접 호명 출결", "영어 전문용어 암기"],
+        tip: "PPT를 미리 번역해가면 이해에 도움. 엑셀 기초 알면 유리. 절대평가라 성적 부담 적음",
+        examStyle: "시험은 이론(객관식/영어). PPT 꼼꼼히 보면 충분. 엑셀 성적 별도",
+        recentReview: "영강이지만 부담스럽지 않음. 엑셀 실습이 실생활에 도움됨"
+      }
+    ]
+  },
+  글로벌경영: {
+    professors: [
+      {
+        name: "송일환",
+        score: 4.60,
+        reviews: 47,
+        hw: "없음(57%)",
+        teamwork: "보통(91%)",
+        grade: "보통(89%)",
+        exams: 2,
+        pros: ["친절한 교수님", "30분~1시간 일찍 끝냄", "팀플 부담 없음", "주관식 예문 사전 제공", "재밌는 수업"],
+        cons: ["강의력 아쉽다는 의견", "경제 베이스가 필요", "내용 어려움(그래프 많음)", "직접 호명 출결"],
+        tip: "미시·거시원론 베이스 있으면 수월. 주관식 시험 전주에 예시문제 알려주심",
+        examStyle: "객관식 + 주관식(꼬리문제 포함). 시험 전주에 예시 제공",
+        recentReview: "수업 일찍 끝내주시고 팀플 부담 적어 좋음. 경제 내용이 어려운 편"
+      },
+      {
+        name: "김자영",
+        score: 3.13,
+        reviews: 158,
+        hw: "보통(50%)/많음(27%)",
+        teamwork: "보통(47%)/많음(28%)",
+        grade: "보통(59%)/깐깐함(17%)",
+        exams: 0,
+        pros: ["다양한 기업 사례 간접 체험", "열정적", "중간·기말 없음", "학생 발표 피드백 해줌"],
+        cons: ["수업이 체계적이지 않음", "교수님 의도 파악 어려움", "모호한 수업이라는 평가 많음", "질문에 명확한 답변 없다는 의견", "기말 보고서가 시험기간과 겹침"],
+        tip: "기말 과제 미리 시작 추천! AI 활용 과제 매주 있음. 시험 없음",
+        examStyle: "시험 없음. 중간 발표 + 기말 레포트. 매주 AI 활용 과제",
+        recentReview: "열정적이시나 수업 방향이 모호하다는 평가가 많음"
+      }
+    ]
+  },
+  생산관리: {
+    professors: [
+      {
+        name: "김보람",
+        score: 5.00,
+        reviews: 171,
+        hw: "없음(81%)",
+        teamwork: "없음(100%)",
+        grade: "보통(67%)",
+        exams: 2,
+        pros: ["평점 5.00 만점!", "강의력 최상", "1시간 일찍 끝냄", "학생 편의 최대 배려", "친절하고 좋음", "재밌는 이야기"],
+        cons: [],
+        tip: "PPT에서 출제 + 수업 중 필기 내용 중요. 객관식+단답식+약술형+계산문제로 구성",
+        examStyle: "PPT + 수업 중 필기 위주. 객관식+단답식+약술형+계산문제",
+        recentReview: "강의력 좋고 1시간 일찍 끝내주심! 평점 5.0 만점"
+      },
+      {
+        name: "문용마",
+        score: 4.34,
+        reviews: 215,
+        hw: "없음(58%)",
+        teamwork: "있음(랜덤)",
+        grade: "너그러움(41%)",
+        exams: 2,
+        pros: ["교수님 재밌고 좋음", "30분 일찍 끝냄", "다른 과제 없음", "성적 너그러움(41%)"],
+        cons: ["팀플 많고 힘듦(랜덤 팀원)", "마이크 안 쓰셔서 잘 안들림", "기말 범위 많음", "팀플 평가 기준 모호"],
+        tip: "팀원이 랜덤이라 운이 중요. 기말 시험 범위 많아 미리 준비 필수",
+        examStyle: "기말 한 번(중간 없음 학기도 있음). 범위 많고 어려운 편. 교재 문제 풀기 필수",
+        recentReview: "교수님 좋으시고 과제 없음. 팀플이 힘들고 기말 범위가 많음"
+      },
+      {
+        name: "안성제",
+        score: 4.17,
+        reviews: 171,
+        hw: "보통(60%)",
+        teamwork: "없음(95%)",
+        grade: "보통(75%)",
+        exams: 2,
+        pros: ["팀플 없음", "예시 많이 들어 설명", "열정적", "쉬는시간 2번 줌"],
+        cons: ["풀강(매번)", "시험이 지엽적(내신틱)", "설명이 장황하다는 의견", "집중하기 어려운 수업"],
+        tip: "시험이 지엽적이므로 PPT 열심히 외우기. 이해 안 되는 부분은 교재 참고",
+        examStyle: "지엽적(내신스타일). PPT 암기 중심. 팀플 없어 시험만 집중",
+        recentReview: "풀강하시지만 팀플 없음. 시험이 지엽적이니 PPT 꼼꼼히 암기 필요"
+      }
+    ]
+  },
+  재무관리: {
+    professors: [
+      {
+        name: "임현중",
+        score: 4.66,
+        reviews: 146,
+        hw: "없음(42%)/보통(56%)",
+        teamwork: "없음(97%)",
+        grade: "너그러움(34%)/보통(64%)",
+        exams: 2,
+        pros: ["친절하고 착함", "팀플·과제 없음", "수업 일찍 끝남", "출석 널널", "연습문제=시험"],
+        cons: ["주식 등 사담 많음", "강의력 미묘하다는 의견", "빠른 말투"],
+        tip: "중간은 연습문제에서, 기말은 강조 부분에서 출제. 연습문제 반복 풀기 핵심!",
+        examStyle: "연습문제·교재에서 약간 변형. 공부하면 충분히 좋은 점수 가능",
+        recentReview: "팀플·과제 없고 출석 널널. 연습문제와 비슷하게 시험 출제됨"
+      },
+      {
+        name: "이상원",
+        score: 4.72,
+        reviews: 96,
+        hw: "없음(46%)/보통(40%)",
+        teamwork: "보통(64%)/많음(34%)",
+        grade: "너그러움(56%)",
+        exams: 2,
+        pros: ["성적 매우 너그러움(56%)", "오픈북 시험", "치팅시트 허용", "영강이지만 이해 쉬움", "학생 배려"],
+        cons: ["영어 강의", "토론이 부담됨", "팀플 있음"],
+        tip: "오픈북+치팅시트 시험! 하루 전 공부로도 충분. 영강이지만 진입장벽 낮음",
+        examStyle: "오픈북. 치팅시트 존재. 하루 전에 공부해도 충분",
+        recentReview: "영강이지만 재무관리 기초를 가볍게 배울 수 있음. 시험 부담 적음"
+      },
+      {
+        name: "정은호",
+        score: 4.71,
+        reviews: 65,
+        hw: "없음(55%)",
+        teamwork: "없음(86%)",
+        grade: "보통(63%)",
+        exams: 2,
+        pros: ["친절하고 재밌는 교수님", "간식 사줌", "학생 한명한명 관심", "모의투자 참여", "성적 넉넉하게 줌"],
+        cons: ["내용 어려움", "강의를 썰 풀듯 진행해 집중 어렵다는 의견", "강의력 의문"],
+        tip: "시험 전 필기를 잘 정리해서 반복 학습. 모의투자는 못해도 성적에 큰 영향 없음",
+        examStyle: "객관식 25문제. 계산보다 개념 위주. 난이도 있는 편",
+        recentReview: "교수님 친절하고 재밌으심. 간식도 주시고 학생들에게 관심 많으심"
+      },
+      {
+        name: "박종원",
+        score: 3.72,
+        reviews: 271,
+        hw: "많음(63%)",
+        teamwork: "없음(92%)",
+        grade: "보통(68%)",
+        exams: 2,
+        pros: ["기초부터 자세하게 가르침", "팀플 없음", "과제=시험 유사", "열정적"],
+        cons: ["자필 과제 4번(분량 많음)", "강의 루즈한 편", "랜덤 호명 출석", "설명 어렵게 느껴짐", "풀강"],
+        tip: "자필 과제를 꼼꼼히 하면 시험 준비 완성. 과제와 시험 유형 거의 동일",
+        examStyle: "피피티 예제·과제 중심. 계산형+서술형 7~8개. 시간 넉넉함(2시간)",
+        recentReview: "자필 과제 힘들지만 과제에서 시험 문제 많이 나옴. 팀플 없어서 좋음"
+      }
+    ]
+  },
+  인적자원관리론: {
+    professors: [
+      {
+        name: "류준열",
+        score: 4.41,
+        reviews: 337,
+        hw: "보통(81%)",
+        teamwork: "없음(80%)",
+        grade: "너그러움(44%)/보통(54%)",
+        exams: 2,
+        pros: ["성적 너그러움(44%)", "영강이지만 이해 쉬움", "진로 관련 과제로 도움됨", "팀플 없음", "친절함"],
+        cons: ["풀강", "출결 빡빡(10분 늦으면 결석)", "호명 출석", "루즈한 느낌"],
+        tip: "PPT 강조 텍스트 위주로 공부. Dream Job Report 미리 준비 추천!",
+        examStyle: "피피티 강조 텍스트 중심. 암기 위주. 시험 난이도 쉬운 편",
+        recentReview: "팀플 없고 교수님 친절. 출결이 중요하고 풀강함"
+      },
+      {
+        name: "장재규",
+        score: 3.90,
+        reviews: 187,
+        hw: "보통(79%)",
+        teamwork: "많음(34%)",
+        grade: "보통(67%)",
+        exams: 2,
+        pros: ["친절한 교수님", "실무적인 이야기 많이 해줌", "공기업 인사구조 조사 팀플"],
+        cons: ["8인 팀플(스트레스 큼)", "수업 루즈한 편", "할 것 많음", "퀴즈 2번+기말+팀플+과제"],
+        tip: "팀플에서 공기업 잘 선정하기. 퀴즈 대비하면 기말도 자동 준비됨",
+        examStyle: "퀴즈 2번(개념)+기말고사 1번. 중간고사 없음. 암기 위주로 어렵지 않음",
+        recentReview: "교수님 좋으시나 8인 팀플이 힘듦. 실무 이야기 많이 해주심"
+      }
+    ]
+  }
+};
+
+// ===== 유틸리티 =====
+function getStars(score) {
+  const full = Math.floor(score);
+  const half = score - full >= 0.3 ? 1 : 0;
+  const empty = 5 - full - half;
+  return '★'.repeat(full) + (half ? '☆' : '') + '☆'.repeat(Math.max(0,empty));
+}
+
+function getScoreColor(score) {
+  if (score >= 4.5) return '#10b981';
+  if (score >= 4.0) return '#3b82f6';
+  if (score >= 3.5) return '#f59e0b';
+  return '#ef4444';
+}
+
+function getBadgeClass(score) {
+  if (score >= 4.5) return 'badge-good';
+  if (score >= 4.0) return 'badge-neutral';
+  if (score >= 3.5) return 'badge-warn';
+  return 'badge-bad';
+}
+
+
+// ===== AI 응답 생성 =====
+async function generateResponse(userMsg) {
+  const response = tryLocalResponse(userMsg);
+  if (response) return response;
+
+  return buildSmartSearchResponse(userMsg);
+}
+
+function buildSmartSearchResponse(msg) {
+  const lowerMsg = msg.toLowerCase();
+
+  // 교수명 검색
+  for (const [subject, data] of Object.entries(DATA)) {
+    for (const prof of data.professors) {
+      if (msg.includes(prof.name)) {
+        return buildProfessorDetail(subject, prof);
+      }
+    }
+  }
+
+  // 과목 검색
+  for (const [subject, data] of Object.entries(DATA)) {
+    if (msg.includes(subject)) {
+      return buildSubjectResponse(subject, data.professors);
+    }
+  }
+
+  // 추천 질문
+  if (lowerMsg.includes('추천') || lowerMsg.includes('좋은')) {
+    return buildRecommendationResponse(msg);
+  }
+
+  // 시험 관련
+  if (lowerMsg.includes('시험')) {
+    return buildExamResponse();
+  }
+
+  return `
+    <h3>🤖 UOS BIZ GPT 답변</h3>
+    <div class="review-item">
+      질문하신 내용을 현재 로컬 강의평 데이터 기준으로 분석해보았어요.
+    </div>
+
+    <div class="tip-box">
+      아래처럼 질문하면 더 자세하게 답변할 수 있어요!
+      <br><br>
+      • "생산관리 김보람 교수님 어때?"
+      <br>• "재무관리 교수님 비교해줘"
+      <br>• "시험 쉬운 교수님 추천"
+      <br>• "팀플 없는 수업 알려줘"
+      <br>• "강의력 좋은 교수님 누구야?"
+    </div>
+  `;
+}
+
+function buildProfessorDetail(subject, prof) {
+  return `
+    <h3>👨‍🏫 ${prof.name} 교수님 (${subject})</h3>
+
+    <div class="prof-card">
+      <div class="prof-score">
+        <span class="score-badge" style="color:${getScoreColor(prof.score)}">${prof.score}</span>
+        <span style="color:#fbbf24">${getStars(prof.score)}</span>
+        <span style="font-size:11px;color:var(--text-dim)">(${prof.reviews}개 리뷰)</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">과제</div>
+          <div class="info-value">${prof.hw}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">팀플</div>
+          <div class="info-value">${prof.teamwork}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">성적</div>
+          <div class="info-value">${prof.grade}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">시험</div>
+          <div class="info-value">${prof.exams}회</div>
+        </div>
+      </div>
+
+      <h3>✅ 장점</h3>
+      ${prof.pros.map(p => `<div class="review-item green">${p}</div>`).join('')}
+
+      <h3>⚠️ 단점</h3>
+      ${prof.cons.map(c => `<div class="review-item red">${c}</div>`).join('')}
+
+      <div class="tip-box">${prof.tip}</div>
+    </div>
+  `;
+}
+
+function buildSubjectResponse(subject, professors) {
+  let html = `<h3>📚 ${subject} 교수님 비교</h3>`;
+
+  professors.forEach(prof => {
+    html += `
+      <div class="prof-card">
+        <div class="prof-name">${prof.name} 교수님</div>
+
+        <div class="prof-score">
+          <span class="score-badge" style="color:${getScoreColor(prof.score)}">${prof.score}</span>
+          <span style="color:#fbbf24">${getStars(prof.score)}</span>
+        </div>
+
+        <div class="badge-row">
+          <span class="badge ${getBadgeClass(prof.score)}">리뷰 ${prof.reviews}개</span>
+          <span class="badge badge-neutral">팀플 ${prof.teamwork}</span>
+          <span class="badge badge-neutral">과제 ${prof.hw}</span>
+        </div>
+
+        <div class="review-item">
+          ${prof.recentReview}
+        </div>
+
+        <div class="tip-box">${prof.examStyle}</div>
+      </div>
+    `;
+  });
+
+  return html;
+}
+
+function buildRecommendationResponse(msg) {
+  const all = [];
+
+  for (const [subject, data] of Object.entries(DATA)) {
+    for (const prof of data.professors) {
+      all.push({ subject, ...prof });
+    }
+  }
+
+  let filtered = [...all];
+
+  if (msg.includes('강의력')) {
+    filtered = filtered.filter(p =>
+      p.pros.some(v => v.includes('강의력'))
+    );
+  }
+
+  if (msg.includes('시험') && msg.includes('쉬')) {
+    filtered = filtered.filter(p =>
+      p.examStyle.includes('쉬') ||
+      p.grade.includes('너그러움')
+    );
+  }
+
+  filtered.sort((a, b) => b.score - a.score);
+
+  let html = `<h3>✨ 추천 교수님</h3>`;
+
+  filtered.slice(0, 5).forEach(prof => {
+    html += `
+      <div class="prof-card">
+        <div class="prof-name">${prof.name} 교수님 <span style="font-size:11px;color:var(--text-dim)">${prof.subject}</span></div>
+
+        <div class="prof-score">
+          <span class="score-badge" style="color:${getScoreColor(prof.score)}">${prof.score}</span>
+          <span style="color:#fbbf24">${getStars(prof.score)}</span>
+        </div>
+
+        <div class="review-item green">
+          ${prof.pros[0]}
+        </div>
+
+        <div class="tip-box">${prof.tip}</div>
+      </div>
+    `;
+  });
+
+  return html;
+}
+
+function buildExamResponse() {
+  return `
+    <h3>📝 시험 부담 적은 교수님 추천</h3>
+
+    <div class="prof-card">
+      <div class="prof-name">이상원 교수님 (재무관리)</div>
+      <div class="review-item green">오픈북 + 치팅시트 허용</div>
+    </div>
+
+    <div class="prof-card">
+      <div class="prof-name">이지은 교수님 (경영통계학)</div>
+      <div class="review-item green">시험 난이도 무난, 예제 위주 출제</div>
+    </div>
+
+    <div class="prof-card">
+      <div class="prof-name">김은수 교수님 (경영학원론)</div>
+      <div class="review-item green">시험 없음, 팀플 100%</div>
+    </div>
+  `;
+}
+
+
+function tryLocalResponse(msg) {
+  const lowerMsg = msg.toLowerCase();
+  
+  // 전체 최고 평점
+  if (msg.includes('최고') && (msg.includes('평점') || msg.includes('점수'))) {
+    return buildTopRankingResponse();
+  }
+  
+  // 팀플 없는 수업
+  if (msg.includes('팀플') && (msg.includes('없') || msg.includes('싫'))) {
+    return buildNoTeamworkResponse();
+  }
+  
+  // 과제 적고 성적 너그러운
+  if ((msg.includes('과제') && msg.includes('적')) || (msg.includes('성적') && msg.includes('너그'))) {
+    return buildEasyGradeResponse();
+  }
+  
+  return null;
+}
+
+function buildTopRankingResponse() {
+  const all = [];
+  for (const [subject, data] of Object.entries(DATA)) {
+    for (const prof of data.professors) {
+      all.push({ subject, ...prof });
+    }
+  }
+  all.sort((a,b) => b.score - a.score);
+  const top5 = all.slice(0, 5);
+  
+  let html = `<h3>🏆 전체 과목 평점 TOP 5 교수님</h3>`;
+  top5.forEach((p, i) => {
+    const medal = ['🥇','🥈','🥉','4️⃣','5️⃣'][i];
+    html += `<div class="prof-card">
+      <div class="prof-name">${medal} ${p.name} 교수님 <span style="font-size:11px;color:var(--text-dim)">${p.subject}</span></div>
+      <div class="prof-score">
+        <span class="score-badge" style="color:${getScoreColor(p.score)}">${p.score}</span>
+        <span style="color:#fbbf24">${getStars(p.score)}</span>
+        <span style="font-size:11px;color:var(--text-dim)">(${p.reviews}개 리뷰)</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted)">${p.tip}</div>
+    </div>`;
+  });
+  
+  html += `<div class="tip-box">생산관리 김보람 교수님이 5.00 만점으로 1위! 경영통계학 김보람 교수님도 4.97로 최상위권입니다.</div>`;
+  return html;
+}
+
+function buildNoTeamworkResponse() {
+  let html = `<h3>🙅 팀플 없는 수업 추천</h3>`;
+  const noTeam = [
+    { subject: '경영통계학', prof: '이지은', score: 4.80, tip: '팀플·과제 없음. 수업만 잘 들으면 성적 우수' },
+    { subject: '경영통계학', prof: '김보람', score: 4.97, tip: '조모임 100% 없음. 일찍 끝내주심' },
+    { subject: '생산관리', prof: '김보람', score: 5.00, tip: '조모임 없음. 평점 5.0 만점' },
+    { subject: '중급회계', prof: '김경태', score: 4.31, tip: '조모임 없음(92%). 과제 없음(87%)' },
+    { subject: '재무관리', prof: '임현중', score: 4.66, tip: '팀플 없음(97%). 과제도 없음(42%)' },
+    { subject: '인적자원관리론', prof: '류준열', score: 4.41, tip: '팀플 없음(80%). 영강이지만 이해 쉬움' }
+  ];
+  
+  noTeam.forEach(item => {
+    html += `<div class="prof-card">
+      <div class="prof-name">${item.prof} 교수님 <span class="badge badge-good" style="margin-left:6px">팀플 없음</span></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">${item.subject}</div>
+      <div class="prof-score"><span class="score-badge" style="color:${getScoreColor(item.score)}">${item.score}</span><span style="color:#fbbf24">${getStars(item.score)}</span></div>
+      <div style="font-size:12px;color:var(--text-muted)">${item.tip}</div>
+    </div>`;
+  });
+  return html;
+}
+
+function buildEasyGradeResponse() {
+  let html = `<h3>✨ 성적 너그럽고 과제 적은 교수님</h3>`;
+  const easy = [
+    { subject: '재무관리', prof: '이상원', score: 4.72, grade: '너그러움 56%', hw: '없음46%', tip: '오픈북+치팅시트. 성적 가장 너그럽고 부담 최소' },
+    { subject: '경영통계학', prof: '이지은', score: 4.80, grade: '너그러움 65%', hw: '없음48%', tip: '과제 없고 성적 너그러움. 수업만 들으면 OK' },
+    { subject: '인적자원관리론', prof: '류준열', score: 4.41, grade: '너그러움 44%', hw: '보통', tip: '성적 너그럽고 팀플 없음. 영강이지만 쉬움' },
+    { subject: '생산관리', prof: '김보람', score: 5.00, grade: '보통', hw: '없음81%', tip: '과제 없음 81%. 평점 5.0 만점. 최고의 선택!' }
+  ];
+  
+  easy.forEach(item => {
+    html += `<div class="prof-card">
+      <div class="prof-name">${item.prof} 교수님 <span style="font-size:11px;color:var(--text-dim)">${item.subject}</span></div>
+      <div class="prof-score"><span class="score-badge" style="color:${getScoreColor(item.score)}">${item.score}</span><span style="color:#fbbf24">${getStars(item.score)}</span></div>
+      <div class="badge-row">
+        <span class="badge badge-good">성적 ${item.grade}</span>
+        <span class="badge badge-good">과제 ${item.hw}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted)">${item.tip}</div>
+    </div>`;
+  });
+  return html;
+}
+
+// ===== 메시지 렌더링 =====
+function appendMessage(role, content) {
+  const wrap = document.createElement('div');
+  wrap.className = `message-wrap ${role}`;
+  
+  const header = document.createElement('div');
+  header.className = 'msg-header';
+  
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role === 'bot' ? 'bot-av' : 'user-av'}`;
+  avatar.textContent = role === 'bot' ? '🎓' : '👤';
+  
+  const name = document.createElement('span');
+  name.className = 'sender-name';
+  name.textContent = role === 'bot' ? 'UOS BIZ GPT' : '나';
+  
+  if (role === 'bot') {
+    header.appendChild(avatar);
+    header.appendChild(name);
+  } else {
+    header.appendChild(name);
+    header.appendChild(avatar);
+  }
+  
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role === 'bot' ? 'bot-bubble' : 'user-bubble'}`;
+  
+  if (role === 'bot') {
+    bubble.innerHTML = content;
+  } else {
+    bubble.textContent = content;
+  }
+  
+  wrap.appendChild(header);
+  wrap.appendChild(bubble);
+  
+  document.getElementById('messages').appendChild(wrap);
+  scrollToBottom();
+}
+
+function showTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'message-wrap bot';
+  wrap.id = 'typing-indicator';
+  
+  const header = document.createElement('div');
+  header.className = 'msg-header';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar bot-av';
+  avatar.textContent = '🎓';
+  const name = document.createElement('span');
+  name.className = 'sender-name';
+  name.textContent = 'UOS BIZ GPT';
+  header.appendChild(avatar);
+  header.appendChild(name);
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble bot-bubble';
+  bubble.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  
+  wrap.appendChild(header);
+  wrap.appendChild(bubble);
+  document.getElementById('messages').appendChild(wrap);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+// ===== 이벤트 처리 =====
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  
+  appendMessage('user', msg);
+  showTyping();
+  
+  try {
+    const response = await generateResponse(msg);
+    hideTyping();
+    appendMessage('bot', response);
+  } catch (e) {
+    hideTyping();
+    appendMessage('bot', '죄송합니다. 응답 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+  }
+  
+  document.getElementById('send-btn').disabled = false;
+  input.focus();
+}
+
+function sendQuick(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function askSubject(subject) {
+  sendQuick(`${subject} 과목에 대해 교수님별로 설명해줘`);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function scrollToBottom() {
+  const messages = document.getElementById('messages');
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// 스크롤 감지
+document.getElementById('messages').addEventListener('scroll', function() {
+  const btn = document.getElementById('scrollBtn');
+  const fromBottom = this.scrollHeight - this.scrollTop - this.clientHeight;
+  btn.style.display = fromBottom > 200 ? 'flex' : 'none';
+});
+</script>
+</body>
+</html>
